@@ -64,7 +64,8 @@ services:
       - ./backend/activity_generator/scripts:${SCRIPTS_DIR}:ro
       - ./frontend-dyn:/app/build_info:ro
     depends_on:
-      - nginx
+      nginx:
+        condition: service_healthy
     restart: unless-stopped
     logging: *default-logging
 
@@ -83,7 +84,12 @@ services:
       - ./frontend-dyn/:/usr/share/nginx/html/dyn/:ro
     restart: unless-stopped
     logging: *default-logging
-  
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost/"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+
   # Services for Mii Generator Server (used for generating Mii images)
   ffl-testing-renderer:
     build:
